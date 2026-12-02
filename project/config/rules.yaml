@@ -1,0 +1,68 @@
+# =============================================================================
+# CLO / ABS Data Controls - rule configuration
+# Every threshold, list and severity used by the controls lives here.
+# Changing a value requires NO code change. The file version and SHA-256 hash
+# are written to the Excel "Run Log" for traceability.
+# =============================================================================
+config_version: "1.0.0"
+
+general:
+  valuation_date: null            # null => most frequent ValuationDate of positions.xlsx
+  asset_types_allowed: [CLO Debt, CLO Equity, ABS]
+  currencies_allowed: [EUR, USD, GBP, CHF]
+  # S&P / Fitch style scale. "NR" = Not Rated (usual for CLO equity tranches).
+  rating_scale: [AAA, AA+, AA, AA-, A+, A, A-, BBB+, BBB, BBB-, BB+, BB, BB-,
+                 B+, B, B-, CCC+, CCC, CCC-, CC, C, D, NR]
+
+price_movement:
+  # Alert threshold on |current / previous - 1|, expressed in percent.
+  thresholds_pct:
+    CLO Debt: 5.0
+    ABS: 5.0
+    CLO Equity: 15.0
+  default_threshold_pct: 5.0      # used (and flagged by POS-013) if AssetType is unknown
+  strict_inequality: true         # true: breach if move > threshold ; false: move >= threshold
+  escalation_multiple: 2.0        # move >= multiple x threshold  => Critical instead of Warning
+
+positions:
+  book_market_gap_points: 15.0    # |BookPrice - MarketPrice| above this => POS-010
+  unrated_expected_asset_types: [CLO Equity]   # blank rating is only Information for these
+
+cashflows:
+  upcoming_days: 30               # window = [ValuationDate, ValuationDate + N days], both inclusive
+  upcoming_statuses: [Forecast, Confirmed]     # Paid cashflows are already settled
+  types_allowed: [Coupon, Principal, Fee]
+  statuses_allowed: [Forecast, Confirmed, Paid]
+
+required_columns:
+  positions: [ValuationDate, Portfolio, ISIN, SecurityName, AssetType, Currency,
+              Nominal, BookPrice, MarketPrice, Rating, MaturityDate]
+  previous_prices: [ISIN, PreviousDate, PreviousPrice, PriceSource]
+  cashflows: [Portfolio, ISIN, CashflowDate, CashflowType, Currency, Amount, Status]
+
+# enabled / severity per control. Severity must be Critical, Warning or Information.
+rules:
+  POS-001: {enabled: true, severity: Critical}
+  POS-002: {enabled: true, severity: Critical}
+  POS-003: {enabled: true, severity: Critical}
+  POS-004: {enabled: true, severity: Critical}
+  POS-005: {enabled: true, severity: Critical}
+  POS-006: {enabled: true, severity: Warning}
+  POS-007: {enabled: true, severity: Warning}
+  POS-008: {enabled: true, severity: Warning}
+  POS-009: {enabled: true, severity: Warning}
+  POS-010: {enabled: true, severity: Information}
+  POS-011: {enabled: true, severity: Warning}
+  POS-012: {enabled: true, severity: Critical}
+  POS-013: {enabled: true, severity: Warning}
+  PRC-001: {enabled: true, severity: Information}
+  PRC-002: {enabled: true, severity: Warning}     # escalated to Critical per escalation_multiple
+  PRC-003: {enabled: true, severity: Warning}
+  PRC-004: {enabled: true, severity: Warning}
+  CF-001:  {enabled: true, severity: Warning}
+  CF-002:  {enabled: true, severity: Warning}
+  CF-003:  {enabled: true, severity: Warning}
+  CF-004:  {enabled: true, severity: Warning}
+  CF-005:  {enabled: true, severity: Warning}
+  CF-006:  {enabled: true, severity: Warning}
+  CF-007:  {enabled: true, severity: Warning}

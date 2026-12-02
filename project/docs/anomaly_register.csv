@@ -1,0 +1,39 @@
+CaseID,InputFile,Scenario,Portfolio,ISIN,Modification,ExpectedRuleID,ExpectedSeverity,ExpectedExceptions,Rationale
+D01,positions,Missing ISIN,PF-CLO-EUR-01,,New row with blank ISIN,POS-001,Critical,1,Blank ISIN cannot be linked to prices or cashflows.
+D02,positions,ISIN too short,PF-CLO-EUR-01,XS0123,"New row, ISIN of 6 characters",POS-012,Critical,1,ISIN must have 12 characters.
+D03,positions,ISIN with wrong check digit,PF-CLO-EUR-01,XS2523588099,"New row, valid length, Luhn digit altered",POS-012,Critical,1,12 characters but checksum does not match.
+D04,positions,Duplicate position,PF-CLO-EUR-02,XS8515510305,Row copied exactly once,POS-002,Critical,2,Both occurrences are flagged (keep=False); only the first is kept in aggregates.
+D05,positions,Missing market price,PF-CLO-USD-01,US1216507285,MarketPrice blanked,POS-003,Critical,1,Security cannot be valued; price movement status = 'Current price invalid' (no second exception).
+D06,positions,Zero market price,PF-CLO-EUR-01,XS1502087239,MarketPrice = 0,POS-004,Critical,1,Price must be > 0.
+D07,positions,Negative book price,PF-ABS-MULTI-01,US5576775499,BookPrice = -100,POS-004,Critical,1,Price must be > 0; POS-010 is not evaluated when a price is invalid.
+D08,positions,Zero nominal,PF-CLO-EUR-01,XS1037825897,Nominal = 0,POS-005,Critical,1,Nominal must be > 0.
+D09,positions,Negative nominal,PF-ABS-MULTI-01,XS7103993394,"Nominal = -500,000",POS-005,Critical,1,Nominal must be > 0.
+D10,positions,Missing rating (rated asset type),PF-CLO-EUR-01,XS5570522878,Rating blanked,POS-006,Warning,1,CLO Debt is normally rated.
+D11,positions,Missing rating (CLO Equity),PF-CLO-EUR-02,XS9803740281,Rating blanked,POS-006,Information,1,Equity tranches are usually unrated: severity downgraded to Information.
+D12,positions,Rating outside scale (Moody's notation),PF-ABS-MULTI-01,XS3238921947,Rating = Baa2,POS-007,Warning,1,Configured scale is S&P/Fitch style.
+D13,positions,Matured security still held,PF-CLO-USD-01,US1753576446,MaturityDate = 2026-10-15,POS-008,Warning,1,Maturity is before the valuation date (2026-11-27).
+D14,positions,Stale ValuationDate,PF-ABS-MULTI-01,XS9976395533,ValuationDate = 2026-11-20,POS-011,Warning,1,Batch valuation date is 2026-11-27 (most frequent date).
+D15,positions,Large book/market gap,PF-CLO-EUR-02,XS3062466472,BookPrice = MarketPrice + 25,POS-010,Information,1,Gap of 25 points > 15 points configured.
+D16,positions,AssetType outside reference list,PF-CLO-EUR-01,XS4570289208,AssetType = 'CLO Mezz',POS-013,Warning,1,"Price threshold falls back to the default (5%): the move stays below it, so no price exception."
+D17,positions,Same ISIN priced differently in two portfolios,*,XS6969464292,Second portfolio price +0.75,POS-009,Warning,2,Both rows are flagged; price movement status = 'Conflicting current prices'.
+D18,positions,New security without price history,PF-CLO-EUR-01,XS1132659498,New row; ISIN absent from previous_prices,PRC-001,Information,1,No previous price to compare with.
+D19,positions + previous_prices,CLO Debt move exactly -5.00% (boundary),PF-CLO-USD-01,US5933678261,Market 95.0 vs previous 100.0,-,-,0,Rule is strict (> 5%): exactly 5% is NOT a breach.
+D20,positions + previous_prices,CLO Debt move -6.50%,PF-CLO-USD-01,US5905195153,Market 93.5 vs previous 100.0,PRC-002,Warning,1,6.5% > 5% and < 10% (2x threshold).
+D21,positions + previous_prices,ABS move +5.40%,PF-ABS-MULTI-01,XS9185374212,Market 100.13 vs previous 95.0,PRC-002,Warning,1,5.4% > 5% and < 10%.
+D22,positions + previous_prices,CLO Equity move +12.00%,PF-CLO-EUR-01,XS6934790672,Market 78.4 vs previous 70.0,-,-,0,12% < 15% equity threshold (the same move on debt would breach).
+D23,positions + previous_prices,CLO Equity move -17.81%,PF-CLO-USD-01,US5333424860,Market 60.0 vs previous 73.0,PRC-002,Warning,1,17.8% > 15% and < 30%.
+D24,positions + previous_prices,CLO Debt move -12.00%,PF-CLO-USD-01,US9635455200,Market 88.0 vs previous 100.0,PRC-002,Critical,1,12% >= 2 x 5% => escalated to Critical.
+D25,previous_prices,Previous price = 0,PF-CLO-EUR-01,XS9447779984,PreviousPrice = 0,PRC-003,Warning,1,"Division by zero must be avoided, not crash."
+D26,previous_prices,Previous price blank,PF-CLO-EUR-02,XS0313477167,PreviousPrice blanked,PRC-003,Warning,1,Reference price missing.
+D27,previous_prices,Duplicate ISIN in previous prices,,US6628674029,Extra row dated 2026-11-19,PRC-004,Warning,2,Both rows flagged; the latest date (2026-11-26) is used so no price exception.
+D28,cashflows,Cashflow without matching position,PF-CLO-USD-01,XS9447779984,New row: ISIN not held in that portfolio,CF-001,Warning,1,"(Portfolio, ISIN) does not exist in positions."
+D29,cashflows,Duplicate cashflow,PF-CLO-EUR-01,XS1091635810,Row copied exactly once,CF-002,Warning,2,Both occurrences flagged.
+D30,cashflows,Past date but status Forecast,PF-CLO-EUR-01,XS1091635810,Status Paid -> Forecast,CF-003,Warning,1,Date 2026-10-20 < 2026-11-27.
+D31,cashflows,Paid cashflow in the future,PF-CLO-EUR-01,XS8732847092,Status Forecast -> Paid,CF-006,Warning,1,Date 2027-02-12 > 2026-11-27.
+D32,cashflows,Missing amount,PF-ABS-MULTI-01,XS1903417167,Amount blanked,CF-004,Warning,1,Amount required.
+D33,cashflows,Zero amount,PF-CLO-USD-01,US4770978306,Amount = 0,CF-004,Warning,1,Amount equal to zero.
+D34,cashflows,Cashflow type outside list,PF-CLO-EUR-02,XS6215056801,CashflowType = 'Interest',CF-005,Warning,1,"Allowed: Coupon, Principal, Fee."
+D35,cashflows,Cashflow currency differs from position,PF-ABS-MULTI-01,XS9976395533,Currency -> USD (position is not USD),CF-007,Warning,1,Cash currency must equal the position currency.
+B01,cashflows,Cashflow on the valuation date (Forecast): IN the 30D window and NOT 'past-dated',PF-CLO-EUR-02,XS0114461170,"New Coupon row dated 2026-11-27, amount marker 111,111.11",-,-,0,Boundary test: no exception expected. Included in the 30D table.
+B02,cashflows,Cashflow exactly 30 days after valuation: IN the window (inclusive bound),PF-CLO-EUR-02,XS3694733042,"New Coupon row dated 2026-12-27, amount marker 222,222.22",-,-,0,Boundary test: no exception expected. Included in the 30D table.
+B03,cashflows,Cashflow 31 days after valuation: OUT of the window,PF-CLO-EUR-02,XS6392866428,"New Coupon row dated 2026-12-28, amount marker 333,333.33",-,-,0,Boundary test: no exception expected. Excluded from the 30D table.
