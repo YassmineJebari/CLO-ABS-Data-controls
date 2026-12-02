@@ -77,9 +77,7 @@ Full catalogue with rationale: Excel tab `Rules Catalogue`, or the "Audit & Rule
 * Missing book price and missing maturity date are not flagged (not in the brief).
 * Natural next steps: persist run history (SQLite) to track exceptions over time, SQL source instead of Excel, severity-based email alert, rating-vs-price coherence check, FX-converted exposure, CI pipeline (GitHub Actions running `pytest`).
 
-## Deployment (Streamlit Community Cloud)
 
-Public GitHub repo with this folder, then share.streamlit.io > New app > main file `app.py`. Only synthetic data is in the repo.
 
 ## AI usage
 See `docs/AI_USAGE.md`.
