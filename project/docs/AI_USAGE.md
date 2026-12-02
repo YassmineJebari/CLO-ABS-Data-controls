@@ -1,36 +1,40 @@
-# AI usage note
+# AI Usage Note
 
-> **To personalise before sending.** This draft documents what actually happened when the project was built
-> with Claude (Anthropic). Replace/extend with your own experience; only claim what you really did and be
-> ready to explain every line.
+## 1. Tools and methodology
 
-## Tools
-Claude (Anthropic) for architecture, code, tests and documentation. Python, pytest, LibreOffice (to recalculate the Excel) for verification.
+Two generative AI tools were used during this case study:
 
-## Parts built with AI
-Architecture and rule catalogue, synthetic-data generator, controls, Excel report, Streamlit app, tests, documentation.
-**Human part:** choice of the business rules and severities, the assumptions list, review of every rule, and verification.
+- **ChatGPT (OpenAI):** to analyse the case study and the internship description, identify the professional expectations and formulate a structured development prompt adapted to the Securitised Credit department of BNP Paribas Asset Management.
+- **Claude (Anthropic – free version):** to develop the solution, including the Python code, data quality controls, Excel reporting, Streamlit application, automated tests and technical documentation.
 
-## Significant prompts (summary)
-1. "Develop everything the case study asks, following good practices" + the case-study text and the internship offer.
-2. Constraints given: English UI/code/report; show automation, data governance, reliable controls, traceability, decision support, maintainability, critical use of AI; separate mandatory from optional features; do not over-engineer.
-3. Roles: "evaluate the solution as a CLO/ABS portfolio manager, an IT Quant engineer and a Data Quality officer".
+Following the development phase, AI was also used as a learning tool to deepen my understanding of the financial concepts, the business logic behind the implemented controls and their relevance to securitised credit portfolio management.
 
-## AI output I had to correct or challenge (real cases from this build)
-| # | What the AI produced | How it was detected | Fix |
-|---|---|---|---|
-| 1 | Excel writer (`xlsxwriter`) turns any text beginning with `=` into a formula (e.g. threshold text `= 2026-11-27`, reconciliation step `= rows included...`) → `#VALUE!` | LibreOffice recalculation reported 2 errors | `strings_to_formulas: False`; formulas written explicitly with cached values |
-| 2 | Ratings were upper-cased at load, so the exception showed `BAA2` instead of the source value `Baa2` | Manual read of the Exceptions output | Keep source value, compare case-insensitively |
-| 3 | PRC-003 pointed to the row of `positions.xlsx` while `SourceFile` said `previous_prices.xlsx` | Cross-checked row 96/34 against the real Excel file | Carry `PrevSourceRow` in the price table |
-| 4 | Streamlit filter `cf[(cond if x else True) & ...]` crashes when no filter is selected | Headless `AppTest` | Build a boolean mask |
-| 5 | Unit-test helper built two "different" ISINs that were identical (same 11-char body) | 3 failing tests, traced to the data | Distinct bodies + assertion |
+## 2. Main prompts used
 
-Typical AI pitfalls I deliberately checked: `duplicated()` without `keep=False`, `today()` instead of the valuation date, division by a zero previous price, NaN handling, Streamlit state, Excel number formats.
+The following prompts summarise the main instructions provided throughout the project.
 
-## How reliability was verified
-1. **Independent oracle**: the anomaly register (`docs/ANOMALY_REGISTER.xlsx`) is built from the business definition of each rule; the test compares engine output to it per case, rule and severity. A deliberate mutation (`>` → `>=`) makes it fail, which proves it is not blind.
-2. **Clean dataset = zero exception** (no false positive by construction).
-3. **Boundary cases** documented in the register (exactly 5.00%, valuation date, day 30 / day 31 of the window).
-4. **Excel recalculation** with LibreOffice: Python values = spreadsheet formulas.
-5. **Reconciliation** tab: volumes close to zero difference.
-6. Line-by-line review of each rule and manual recomputation of several price moves.
+**Prompt 1 – Project framing (ChatGPT)**
+
+Provide a structured development prompt based on the case study and the internship description, aligned with the professional expectations of the Securitised Credit department.
+
+**Prompt 2 – Solution development (Claude)**
+
+Develop the complete solution while:
+
+- Prioritising the case study requirements.
+- Emphasising automation, data quality, governance, reliability, traceability and auditability.
+- Evaluating the solution from the perspectives of a CLO/ABS portfolio manager, an IT Quant engineer and a Data Quality officer.
+- Distinguishing mandatory requirements from optional enhancements without over-engineering.
+- Ensuring maintainability, documentation and professional English-language reporting.
+
+**Prompt 3 – Financial understanding**
+
+Explain the financial dimension of the developed project, the underlying business rules, the purpose of the controls and their relevance to portfolio managers, in order to understand the solution beyond its technical implementation.
+
+## 3. Responsible use of AI
+
+AI was used for project framing, technical development and financial learning. The generated solution incorporates automated tests, reconciliation mechanisms and boundary-case checks to support reliability.
+
+I remain aware that AI-generated outputs may contain errors or inappropriate assumptions and require human review.
+
+My objective was not only to deliver a functional solution but also to understand its financial purpose, technical implementation and limitations.
